@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="ClearStep — one calm step at a time. An accessible daily-task guide for people with low vision, blindness, or cognitive disabilities.">
+<title>ClearStep — One calm step at a time</title>
+<style>
+:root{
+  --bg:#fffdf7; --surface:#ffffff; --ink:#14213d; --muted:#44506b;
+  --accent:#0b5cad; --accent-ink:#ffffff; --accent-soft:#e3f0fc;
+  --good:#0d6e3f; --good-soft:#e2f4e9; --warn:#8a4b00; --warn-soft:#fff0d6;
+  --danger:#b00020; --danger-soft:#fde8eb; --border:#14213d;
+  --focus:#ff8f00; --radius:20px; --base:20px;
+  --shadow:0 4px 18px rgba(20,33,61,.14);
+}
+body[data-theme="contrast"]{
+  --bg:#000000; --surface:#000000; --ink:#ffff00; --muted:#ffffff;
+  --accent:#ffff00; --accent-ink:#000000; --accent-soft:#1a1a00;
+  --good:#00ff88; --good-soft:#00220f; --warn:#ffb300; --warn-soft:#221a00;
+  --danger:#ff6b81; --danger-soft:#2a0008; --border:#ffff00;
+  --focus:#00e5ff; --shadow:none;
+}
+body[data-theme="dark"]{
+  --bg:#10141f; --surface:#1a2133; --ink:#f2f5ff; --muted:#b9c4de;
+  --accent:#6db3ff; --accent-ink:#081426; --accent-soft:#16283f;
+  --good:#4ade80; --good-soft:#0f2a1a; --warn:#fbbf24; --warn-soft:#2e2100;
+  --danger:#fb7185; --danger-soft:#33111a; --border:#8fa3c8;
+  --focus:#ffd54f; --shadow:none;
+}
+body[data-theme="soft"]{
+  --bg:#f3efe4; --surface:#fbf8ef; --ink:#33302a; --muted:#5c574d;
+  --accent:#3d6b4f; --accent-ink:#ffffff; --accent-soft:#e6efe4;
+  --good:#2e6b3e; --good-soft:#e8f2e4; --warn:#7a5200; --warn-soft:#f7ecd2;
+  --danger:#9c2b2b; --danger-soft:#f6e3e0; --border:#6b665a;
+  --focus:#b25f00; --shadow:0 4px 14px rgba(51,48,42,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:Verdana,Geneva,"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  font-size:var(--base);line-height:1.55;
+}
+a{color:var(--accent)}
+:focus{outline:5px solid var(--focus);outline-offset:3px;border-radius:6px}
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--accent);color:var(--accent-ink);padding:1rem 1.4rem;font-weight:700;z-index:50}
+.skip-link:focus{left:0}
+.wrap{max-width:980px;margin:0 auto;padding:1rem 1rem 4rem}
+header.top{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;padding:1rem 0 .4rem}
+.logo{font-size:1.9em;font-weight:800;letter-spacing:.5px;margin:0}
+.logo .step{color:var(--accent)}
+.tagline{color:var(--muted);margin:.1rem 0 0;font-size:.95em}
+nav.main{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+button,.btn{
+  font:inherit;font-weight:700;cursor:pointer;border:3px solid var(--border);
+  border-radius:16px;background:var(--surface);color:var(--ink);
+  padding:.85rem 1.3rem;min-height:64px;text-decoration:none;display:inline-flex;
+  align-items:center;justify-content:center;gap:.5rem;text-align:center;
+}
+button:hover,.btn:hover{background:var(--accent-soft)}
+button.primary,.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.primary:hover{filter:brightness(1.12)}
+button.good{background:var(--good);color:#fff;border-color:var(--good)}
+body[data-theme="contrast"] button.good{color:#000}
+button.danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+button.big{font-size:1.25em;padding:1.1rem 1.6rem;min-height:84px;width:100%}
+button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.card{background:var(--surface);border:3px solid var(--border);border-radius:var(--radius);padding:1.4rem;margin:1.1rem 0;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1rem}
+.template-card{display:flex;flex-direction:column;gap:.5rem;text-align:left;width:100%;height:100%;align-items:stretch;justify-content:flex-start}
+.template-card h3{margin:.2rem 0;font-size:1.25em}
+.template-card p{margin:0;color:var(--muted);font-size:.92em}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--ink);border:2px solid var(--border);border-radius:999px;padding:.15rem .8rem;font-size:.8em;font-weight:700}
+.badge.done{background:var(--good-soft)}
+.badge.progress{background:var(--warn-soft)}
+h1{font-size:1.9em;line-height:1.25;margin:.6rem 0}
+h2{font-size:1.45em;margin:.4rem 0 .8rem}
+h3{font-size:1.15em}
+.progress-track{height:34px;border:3px solid var(--border);border-radius:999px;background:var(--surface);overflow:hidden;margin:.8rem 0}
+.progress-fill{height:100%;background:var(--good);width:0%;transition:width .35s ease}
+.step-count{font-weight:800;font-size:1.05em}
+.step-title{font-size:1.85em;line-height:1.3;margin:.5rem 0}
+.step-body{font-size:1.18em;margin:.6rem 0}
+.tip{background:var(--warn-soft);border-left:10px solid var(--warn);border-radius:12px;padding:1rem 1.2rem;margin:1rem 0}
+.tip strong{display:block}
+.actions{display:grid;grid-template-columns:1fr;gap:.8rem;margin-top:1.2rem}
+@media(min-width:720px){.actions{grid-template-columns:2fr 1fr 1fr}}
+.actions.secondary{grid-template-columns:1fr 1fr}
+label{font-weight:700;display:block;margin:1.1rem 0 .4rem}
+input[type="text"],input[type="tel"],textarea,select{
+  font:inherit;width:100%;padding:.9rem 1rem;border:3px solid var(--border);
+  border-radius:14px;background:var(--surface);color:var(--ink);min-height:64px;
+}
+input[type="range"]{width:100%;height:48px;accent-color:var(--accent)}
+.choice-row{display:flex;flex-wrap:wrap;gap:.6rem}
+.checkline{display:flex;gap:1rem;align-items:flex-start;padding:1rem;border:3px solid var(--border);border-radius:16px;margin:.7rem 0;background:var(--surface);cursor:pointer}
+.checkline input{width:40px;height:40px;flex:0 0 auto;accent-color:var(--good);margin-top:.2rem}
+.checkline .done-text{text-decoration:line-through;color:var(--muted)}
+.emergency-card{border:5px solid var(--danger);background:var(--danger-soft)}
+.emergency-card .name{font-size:1.7em;font-weight:800;margin:.3rem 0}
+.kbd{display:inline-block;border:2px solid var(--border);border-bottom-width:5px;border-radius:8px;padding:.05rem .55rem;font-weight:800;background:var(--surface)}
+table{width:100%;border-collapse:collapse}
+th,td{border:2px solid var(--border);padding:.7rem;text-align:left;vertical-align:top}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.notice{background:var(--accent-soft);border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}
+footer{color:var(--muted);font-size:.9em;margin-top:2.5rem;border-top:3px solid var(--border);padding-top:1rem}
+[hidden]{display:none!important}
+@media print{
+  nav.main,.actions,button{display:none!important}
+  body{font-size:16px;background:#fff;color:#000}
+  .card{box-shadow:none}
+}
+</style>
+</head>
+<body data-theme="standard">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="wrap">
+<header class="top">
+  <div>
+    <p class="logo">Clear<span class="step">Step</span></p>
+    <p class="tagline" id="tagline">One calm step at a time.</p>
+  </div>
+  <button id="btn-emergency-top" class="danger" type="button">Emergency contact</button>
+</header>
+
+<nav class="main" aria-label="Main">
+  <button type="button" data-nav="home">Home</button>
+  <button type="button" data-nav="custom">My own list</button>
+  <button type="button" data-nav="settings">Settings</button>
+  <button type="button" data-nav="help">Help &amp; keys</button>
+</nav>
+
+<main id="main" tabindex="-1">
+<p class="visually-hidden" role="status" aria-live="polite" id="live"></p>
+
+<!-- HOME -->
+<section id="view-home" aria-labelledby="home-h">
+  <h1 id="home-h" tabindex="-1">What would you like to do?</h1>
+  <p>Pick a task. ClearStep shows <strong>one step at a time</strong>, in big letters, and can read every step out loud. Your place is saved on this device — you can stop and come back.</p>
+  <div id="resume-box"></div>
+  <div class="grid" id="template-grid"></div>
+  <div class="card">
+    <h2>Your week</h2>
+    <p id="history-summary">No finished tasks yet. Your first one is waiting above.</p>
+    <ul id="history-list"></ul>
+  </div>
+</section>
+
+<!-- RUNNER -->
+<section id="view-runner" aria-labelledby="runner-h" hidden>
+  <button type="button" id="btn-back-home">&larr; All tasks</button>
+  <h1 id="runner-h" tabindex="-1">Task</h1>
+  <p class="step-count" id="step-count"></p>
+  <div class="progress-track" role="progressbar" id="progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Task progress">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+
+  <div id="step-panel">
+    <div class="card">
+      <h2 class="step-title" id="step-title"></h2>
+      <p class="step-body" id="step-body"></p>
+      <div class="tip" id="step-tip" hidden><strong>Helpful tip</strong><span id="step-tip-text"></span></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="good big" id="btn-done">Done — next step</button>
+      <button type="button" class="big" id="btn-speak">Read aloud</button>
+      <button type="button" class="big" id="btn-prev">Back</button>
+    </div>
+    <div class="actions secondary">
+      <button type="button" id="btn-skip">Skip this step</button>
+      <button type="button" id="btn-overview">See all steps</button>
+    </div>
+  </div>
+
+  <div id="overview-panel" hidden>
+    <h2>All steps</h2>
+    <p>Tick a step when it is finished. Ticking is saved right away.</p>
+    <div id="overview-list"></div>
+    <div class="actions secondary">
+      <button type="button" class="primary big" id="btn-one-step">One step at a time</button>
+      <button type="button" class="big" id="btn-print">Print this list</button>
+    </div>
+  </div>
+
+  <div id="finish-panel" class="card" hidden>
+    <h2 id="finish-h" tabindex="-1">You finished. Well done.</h2>
+    <p id="finish-text"></p>
+    <div class="actions secondary">
+      <button type="button" class="primary big" id="btn-finish-home">Choose another task</button>
+      <button type="button" class="big" id="btn-restart">Do it again</button>
+    </div>
+  </div>
+</section>
+
+<!-- CUSTOM -->
+<section id="view-custom" aria-labelledby="custom-h" hidden>
+  <h1 id="custom-h" tabindex="-1">My own list</h1>
+  <p>Make a list for anything: watering plants, packing a bag, a morning routine. One short step per line. It is saved only on this device.</p>
+  <label for="custom-title">List name</label>
+  <input type="text" id="custom-title" placeholder="For example: Water the plants">
+  <label for="custom-steps">Steps, one per line</label>
+  <textarea id="custom-steps" rows="8" placeholder="Fill the watering can&#10;Water the plant by the window&#10;Water the plant on the balcony&#10;Put the can back"></textarea>
+  <div class="actions secondary">
+    <button type="button" class="primary big" id="btn-custom-start">Save and start</button>
+    <button type="button" class="big" id="btn-custom-clear">Clear my list</button>
+  </div>
+  <p class="notice" id="custom-note" hidden></p>
+</section>
+
+<!-- SETTINGS -->
+<section id="view-settings" aria-labelledby="settings-h" hidden>
+  <h1 id="settings-h" tabindex="-1">Settings</h1>
+  <p>These are saved on this device and apply right away.</p>
+
+  <h2>Letter size</h2>
+  <div class="choice-row" role="group" aria-label="Letter size" id="font-choices">
+    <button type="button" data-font="18">Small</button>
+    <button type="button" data-font="20">Medium</button>
+    <button type="button" data-font="24">Large</button>
+    <button type="button" data-font="30">Extra large</button>
+  </div>
+
+  <h2 style="margin-top:2rem">Colours</h2>
+  <div class="choice-row" role="group" aria-label="Colour theme" id="theme-choices">
+    <button type="button" data-theme-choice="standard">Standard</button>
+    <button type="button" data-theme-choice="contrast">High contrast</button>
+    <button type="button" data-theme-choice="dark">Dark</button>
+    <button type="button" data-theme-choice="soft">Soft, low glare</button>
+  </div>
+
+  <label for="rate">Speaking speed: <span id="rate-label">normal</span></label>
+  <input type="range" id="rate" min="0.5" max="1.5" step="0.1" value="0.9">
+  <p>Move left for slower, right for faster.</p>
+
+  <label class="checkline"><input type="checkbox" id="auto-read"><span><strong>Read each new step out loud automatically</strong><br>Helpful if reading the screen is hard.</span></label>
+  <label class="checkline"><input type="checkbox" id="voice-on"><span><strong>Voice on</strong><br>Turn off to silence all reading aloud.</span></label>
+
+  <div class="actions secondary">
+    <button type="button" class="primary big" id="btn-test-voice">Test the voice</button>
+    <button type="button" class="big" id="btn-reset-all">Erase everything saved</button>
+  </div>
+  <p class="notice" id="settings-note" hidden></p>
+</section>
+
+<!-- EMERGENCY -->
+<section id="view-emergency" aria-labelledby="emergency-h" hidden>
+  <h1 id="emergency-h" tabindex="-1">Emergency contact card</h1>
+  <div class="card emergency-card" id="emergency-display">
+    <p style="margin:0">If I need help, please contact:</p>
+    <p class="name" id="em-name-show">Not set yet</p>
+    <p id="em-relation-show"></p>
+    <p id="em-note-show"></p>
+    <a class="btn danger big" id="em-call" href="#" hidden>Call now</a>
+  </div>
+  <h2>Change the card</h2>
+  <label for="em-name">Name</label>
+  <input type="text" id="em-name" autocomplete="name" placeholder="For example: Mei-Ling Chen">
+  <label for="em-phone">Phone number</label>
+  <input type="tel" id="em-phone" autocomplete="tel" placeholder="For example: 0912 345 678">
+  <label for="em-relation">Who they are</label>
+  <input type="text" id="em-relation" placeholder="For example: My daughter">
+  <label for="em-note">Important note</label>
+  <textarea id="em-note" rows="3" placeholder="For example: I take blood-pressure medicine in the morning."></textarea>
+  <div class="actions secondary">
+    <button type="button" class="primary big" id="btn-em-save">Save card</button>
+    <button type="button" class="big" id="btn-em-speak">Read card aloud</button>
+  </div>
+  <p>Saved only on this device. Nothing is sent anywhere. In a real emergency, also call your local emergency number.</p>
+</section>
+
+<!-- HELP -->
+<section id="view-help" aria-labelledby="help-h" hidden>
+  <h1 id="help-h" tabindex="-1">Help &amp; keyboard keys</h1>
+  <p>ClearStep works fully with a keyboard, a mouse, touch, or a screen reader. Every button is big, and the orange outline always shows where you are.</p>
+  <table>
+    <caption class="visually-hidden">Keyboard shortcuts</caption>
+    <tr><th scope="col">Key</th><th scope="col">What it does</th></tr>
+    <tr><td><span class="kbd">Tab</span> / <span class="kbd">Shift</span>+<span class="kbd">Tab</span></td><td>Move between buttons</td></tr>
+    <tr><td><span class="kbd">Enter</span> or <span class="kbd">Space</span></td><td>Press the outlined button</td></tr>
+    <tr><td><span class="kbd">N</span> or <span class="kbd">&rarr;</span></td><td>Next step (mark done)</td></tr>
+    <tr><td><span class="kbd">B</span> or <span class="kbd">&larr;</span></td><td>Back one step</td></tr>
+    <tr><td><span class="kbd">R</span></td><td>Read the step aloud again</td></tr>
+    <tr><td><span class="kbd">H</span></td><td>Go home</td></tr>
+    <tr><td><span class="kbd">E</span></td><td>Emergency contact card</td></tr>
+  </table>
+  <h2>Privacy</h2>
+  <p>No account. No tracking. No internet needed after the page loads. Your progress, settings, custom list, and emergency card stay in this browser's local storage.</p>
+  <h2>About</h2>
+  <p>ClearStep was built for Hack4Service: AccessHack. It supports UN Sustainable Development Goals 3 (Good Health and Well-being), 10 (Reduced Inequalities), and 11 (Sustainable Cities and Communities) by making everyday tasks calmer and more independent for people with low vision, blindness, memory difficulties, or cognitive disabilities — and for older adults who simply want one clear step at a time.</p>
+</section>
+</main>
+
+<footer>
+  <p>ClearStep — free and open source (MIT). Works offline. Made for Hack4Service: AccessHack.</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- Data: task templates ---------- */
+var TEMPLATES = [
+  { id:"medicine", icon:"Medicine", title:"Take my medicine",
+    desc:"A calm, safe routine for morning or evening medicine.",
+    steps:[
+      {t:"Wash your hands", b:"Wash your hands with soap and water. Dry them well.", tip:"Clean, dry hands make pills easier to hold."},
+      {t:"Sit down at a table", b:"Sit in a chair at a table with good light. Put a full glass of water in front of you.", tip:"Sitting down keeps you steady and stops pills rolling away."},
+      {t:"Find today's medicine", b:"Take out only the medicine for this time of day. Check the day and time on the box or pill organiser.", tip:"If the compartment for today is already empty, you may have taken it. Do not take a second dose — ask a family member or pharmacist."},
+      {t:"Take one pill at a time", b:"Take one pill, drink some water, and swallow. Repeat for each pill. There is no hurry.", tip:"If a pill is hard to swallow, take a bigger sip of water first. Never crush a pill unless a doctor said you may."},
+      {t:"Check nothing is left", b:"Look at the table and your hand. Make sure no pill was dropped.", tip:"A dropped pill on the floor can be dangerous for children and pets."},
+      {t:"Put the medicine away", b:"Close the box or organiser and put it back in its usual place, away from children.", tip:"Keeping medicine in one place means you always know where it is."},
+      {t:"Note that you took it", b:"Say today's date and time out loud, or mark it on a calendar. This helps you remember later.", tip:"ClearStep also saves that you finished this task, with the time."}
+    ]},
+  { id:"doctor", icon:"Doctor visit", title:"Go to the doctor",
+    desc:"Prepare, travel, and remember what to ask.",
+    steps:[
+      {t:"Check the appointment", b:"Look at your appointment card or phone. Say the date, time, and clinic name out loud.", tip:"Aim to arrive 15 minutes early."},
+      {t:"Pack your bag", b:"Put in your health insurance card, ID card, medicine list, and some money or a payment card.", tip:"A short list of your current medicines helps the doctor a lot."},
+      {t:"Write your questions", b:"Write down, or say out loud, the two or three things you most want to ask the doctor.", tip:"Starting with the most important question means it never gets forgotten."},
+      {t:"Plan how to get there", b:"Decide: walk, bus, taxi, or a family member. Leave with extra time so you do not need to rush.", tip:"Rushing raises the risk of a fall. Extra time is safety."},
+      {t:"At the clinic, check in", b:"Go to the front desk. Give your name and appointment time. Then sit where you can hear your name called.", tip:"If hearing your name is hard, tell the front desk. They can come to you."},
+      {t:"Tell the doctor how you feel", b:"Describe where it hurts, when it started, and what makes it better or worse.", tip:"There are no silly questions. If a word is unclear, ask the doctor to say it in a simpler way."},
+      {t:"Before you leave", b:"Ask: What medicine changed? When do I come back? What should I watch for at home?", tip:"Ask for the answers in writing, in big letters if possible."},
+      {t:"When you get home", b:"Put any new medicine with your other medicine, and note the next appointment on your calendar.", tip:"Tell a family member how the visit went, while it is fresh."}
+    ]},
+  { id:"groceries", icon:"Shopping", title:"Buy groceries",
+    desc:"Shop calmly and come home with everything.",
+    steps:[
+      {t:"Look in the fridge first", b:"Open the fridge and cupboards. Notice what is finished or nearly finished.", tip:"Checking first stops you buying things you already have."},
+      {t:"Make a short list", b:"Write or record only what you need. Group food, drinks, and household items together.", tip:"A short list is easier to follow in a busy shop."},
+      {t:"Take bags and payment", b:"Take a shopping bag, your wallet or payment card, and your list.", tip:"A bag with handles you can grip firmly is easier on your hands."},
+      {t:"In the shop, go slowly", b:"Walk one aisle at a time. Find each item on your list and tick it off.", tip:"If you cannot find something, shop staff are happy to help — that is their job."},
+      {t:"Check dates on fresh food", b:"For milk, eggs, and meat, choose the pack with the latest date.", tip:"Big-print labels help; if the date is too small to read, ask staff to read it."},
+      {t:"Pay and pack heavy things first", b:"At the till, pack heavy items at the bottom of the bag and soft items on top.", tip:"Two lighter bags are safer than one heavy bag."},
+      {t:"At home, put cold food away first", b:"Put milk, meat, and frozen food in the fridge or freezer before anything else.", tip:"Then sit down, have a drink, and rest. You did it."}
+    ]},
+  { id:"going-out", icon:"Going out", title:"Get ready to go out",
+    desc:"Keys, phone, wallet — nothing forgotten.",
+    steps:[
+      {t:"Check the weather", b:"Look outside or listen to a weather report. Choose clothes and shoes for the weather.", tip:"Shoes with a firm, non-slip sole prevent most falls."},
+      {t:"Dress comfortably", b:"Put on your clothes sitting down if standing is hard. Fasten buttons and zips slowly.", tip:"Clothes that are easy to open make toilet visits outside much calmer."},
+      {t:"The four things", b:"Say them out loud as you pick each one up: keys, phone, wallet, glasses.", tip:"Saying things out loud builds a strong memory of taking them."},
+      {t:"Turn things off", b:"Check the stove, taps, and lights are off.", tip:"A quick look back at the kitchen prevents worry later."},
+      {t:"Lock the door", b:"Close the door, lock it, and test the handle once.", tip:"Put keys in the same pocket every time."},
+      {t:"Take your time", b:"Walk at your own pace. Rest on a bench if you need to. There is no prize for rushing.", tip:"If you feel dizzy, sit down and use your emergency contact card."}
+    ]},
+  { id:"meal", icon:"Cooking", title:"Make a simple meal",
+    desc:"A safe, step-by-step simple cooked meal.",
+    steps:[
+      {t:"Wash your hands", b:"Wash with soap, and tie back long sleeves or hair.", tip:"Loose sleeves near a stove are a fire risk."},
+      {t:"Take out everything first", b:"Put all ingredients and tools on the counter before you turn on any heat.", tip:"This stops you searching cupboards while food is cooking."},
+      {t:"Prepare slowly", b:"Wash and cut ingredients on a steady board. Cut away from your fingers.", tip:"A damp cloth under the board stops it sliding."},
+      {t:"Turn on the heat last", b:"Only now turn on the stove. Stay in the kitchen while it is on.", tip:"Never leave cooking food alone, even for a minute."},
+      {t:"Check it is cooked", b:"Food should be steaming hot all the way through. If unsure, cook a little longer.", tip:"A timer with a loud ring helps if you might forget."},
+      {t:"Turn off, then serve", b:"Turn the stove off first. Then move the food to a plate using oven gloves.", tip:"Say 'stove off' out loud. It builds a safe habit."},
+      {t:"Sit and enjoy", b:"Carry your plate carefully, sit down, and eat slowly.", tip:"Put leftovers in the fridge within two hours."}
+    ]},
+  { id:"morning", icon:"Morning", title:"Start the morning",
+    desc:"Wake up gently and start the day well.",
+    steps:[
+      {t:"Sit up slowly", b:"Sit on the edge of the bed for one minute before standing.", tip:"Standing up too fast can make you dizzy."},
+      {t:"Drink a glass of water", b:"Drink a full glass of water. Your body needs it after the night.", tip:"Keep water by the bed so it is ready."},
+      {t:"Open the curtains", b:"Let daylight in. Light tells your body the day has started.", tip:"Daylight also helps you sleep better at night."},
+      {t:"Wash and dress", b:"Wash your face, brush your teeth, and dress in today's clothes.", tip:"Laying clothes out the night before makes mornings easier."},
+      {t:"Eat breakfast", b:"Eat something, even small: porridge, eggs, toast, or fruit.", tip:"Breakfast gives medicine something to work with, if you take any."},
+      {t:"Say today's plan", b:"Say out loud one thing you will do today, and one thing you look forward to.", tip:"One clear plan is enough. A good day does not need to be a busy day."}
+    ]}
+];
+
+/* ---------- State ---------- */
+var KEY = "clearstep-v1";
+var state = load() || {
+  settings:{ font:20, theme:"standard", rate:0.9, autoRead:false, voiceOn:true },
+  progress:{}, custom:{ title:"", steps:[] },
+  emergency:{ name:"", phone:"", relation:"", note:"" },
+  history:[]
+};
+function load(){ try{ var raw=localStorage.getItem(KEY); return raw?JSON.parse(raw):null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+var current = null; /* {id,title,steps,index,done[]} */
+
+/* ---------- Helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function announce(msg){ $("live").textContent = ""; setTimeout(function(){ $("live").textContent = msg; }, 30); }
+function speak(text){
+  if(!state.settings.voiceOn) return;
+  if(!("speechSynthesis" in window)){ announce("Voice is not available in this browser."); return; }
+  window.speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = state.settings.rate; u.lang = "en-US";
+  window.speechSynthesis.speak(u);
+}
+function stopSpeak(){ if("speechSynthesis" in window) window.speechSynthesis.cancel(); }
+function show(view){
+  ["home","runner","custom","settings","emergency","help"].forEach(function(v){
+    $("view-"+v).hidden = (v !== view);
+  });
+  stopSpeak();
+  var h = {home:"home-h",runner:"runner-h",custom:"custom-h",settings:"settings-h",emergency:"emergency-h",help:"help-h"}[view];
+  var el = $(h); if(el) el.focus();
+  window.scrollTo(0,0);
+}
+function templateById(id){ for(var i=0;i<TEMPLATES.length;i++) if(TEMPLATES[i].id===id) return TEMPLATES[i]; return null; }
+
+/* ---------- Settings ---------- */
+function applySettings(){
+  document.body.setAttribute("data-theme", state.settings.theme);
+  document.documentElement.style.setProperty("--base", state.settings.font + "px");
+  document.querySelectorAll("[data-font]").forEach(function(b){
+    b.setAttribute("aria-pressed", String(Number(b.getAttribute("data-font"))===state.settings.font));
+  });
+  document.querySelectorAll("[data-theme-choice]").forEach(function(b){
+    b.setAttribute("aria-pressed", String(b.getAttribute("data-theme-choice")===state.settings.theme));
+  });
+  $("rate").value = state.settings.rate;
+  $("rate-label").textContent = state.settings.rate < 0.8 ? "slow" : (state.settings.rate > 1.1 ? "fast" : "normal");
+  $("auto-read").checked = !!state.settings.autoRead;
+  $("voice-on").checked = !!state.settings.voiceOn;
+}
+document.querySelectorAll("[data-font]").forEach(function(b){
+  b.addEventListener("click", function(){ state.settings.font = Number(b.getAttribute("data-font")); save(); applySettings(); announce("Letter size changed."); });
+});
+document.querySelectorAll("[data-theme-choice]").forEach(function(b){
+  b.addEventListener("click", function(){ state.settings.theme = b.getAttribute("data-theme-choice"); save(); applySettings(); announce("Colours changed."); });
+});
+$("rate").addEventListener("input", function(){ state.settings.rate = Number(this.value); save(); applySettings(); });
+$("auto-read").addEventListener("change", function(){ state.settings.autoRead = this.checked; save(); });
+$("voice-on").addEventListener("change", function(){ state.settings.voiceOn = this.checked; save(); if(!this.checked) stopSpeak(); });
+$("btn-test-voice").addEventListener("click", function(){ speak("Hello. This is ClearStep. One calm step at a time."); });
+$("btn-reset-all").addEventListener("click", function(){
+  if(!window.confirm("Erase everything saved on this device? This cannot be undone.")) return;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  state = { settings:{font:20,theme:"standard",rate:0.9,autoRead:false,voiceOn:true}, progress:{}, custom:{title:"",steps:[]}, emergency:{name:"",phone:"",relation:"",note:""}, history:[] };
+  current = null; applySettings(); renderHome(); renderEmergency();
+  $("settings-note").hidden = false; $("settings-note").textContent = "Everything saved has been erased.";
+});
+
+/* ---------- Home ---------- */
+function progressBadge(t){
+  var p = state.progress[t.id];
+  if(!p) return '<span class="badge">' + t.steps.length + ' steps</span>';
+  var doneCount = p.done.filter(Boolean).length;
+  if(doneCount >= t.steps.length) return '<span class="badge done">Finished — do it again any time</span>';
+  if(doneCount > 0 || p.index > 0) return '<span class="badge progress">In progress: step ' + (Math.min(p.index+1,t.steps.length)) + ' of ' + t.steps.length + '</span>';
+  return '<span class="badge">' + t.steps.length + ' steps</span>';
+}
+function renderHome(){
+  var grid = $("template-grid"); grid.innerHTML = "";
+  TEMPLATES.forEach(function(t){
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "template-card";
+    btn.innerHTML = '<span class="badge">' + t.icon + '</span><h3>' + t.title + '</h3><p>' + t.desc + '</p>' + progressBadge(t);
+    btn.setAttribute("aria-label", t.title + ". " + t.desc);
+    btn.addEventListener("click", function(){ startTask(t.id); });
+    grid.appendChild(btn);
+  });
+  /* resume box: most recent unfinished */
+  var resume = null;
+  Object.keys(state.progress).forEach(function(id){
+    var p = state.progress[id], t = templateById(id);
+    if(t && p.done.filter(Boolean).length < t.steps.length && (p.index > 0 || p.done.some(Boolean))){
+      if(!resume || p.updated > resume.p.updated) resume = {t:t, p:p};
+    }
+  });
+  var box = $("resume-box");
+  if(resume){
+    box.innerHTML = '<div class="card"><h2>Continue where you left off</h2><p><strong>' +
+      resume.t.title + '</strong> — step ' + (Math.min(resume.p.index+1, resume.t.steps.length)) +
+      ' of ' + resume.t.steps.length + '.</p></div>';
+    var b = document.createElement("button");
+    b.type="button"; b.className="primary big"; b.textContent = "Continue: " + resume.t.title;
+    b.addEventListener("click", function(){ startTask(resume.t.id); });
+    box.firstChild.appendChild(b);
+  } else box.innerHTML = "";
+  /* history */
+  var list = $("history-list"); list.innerHTML = "";
+  var weekAgo = Date.now() - 7*24*3600*1000;
+  var recent = state.history.filter(function(h){ return h.at > weekAgo; });
+  $("history-summary").textContent = recent.length
+    ? ("You finished " + recent.length + (recent.length===1 ? " task" : " tasks") + " in the last 7 days. Every finished task counts.")
+    : "No finished tasks in the last 7 days yet. Your first one is waiting above.";
+  state.history.slice(-5).reverse().forEach(function(h){
+    var li = document.createElement("li");
+    li.textContent = h.title + " — " + new Date(h.at).toLocaleString();
+    list.appendChild(li);
+  });
+}
+
+/* ---------- Runner ---------- */
+function startTask(id){
+  var t, steps, title;
+  if(id === "custom"){
+    title = state.custom.title || "My own list";
+    steps = state.custom.steps.map(function(s){ return {t:s, b:"Take your time. Press Done when this step is finished.", tip:""}; });
+  } else {
+    t = templateById(id); if(!t) return;
+    title = t.title; steps = t.steps;
+  }
+  if(!steps.length){ announce("This list has no steps yet."); return; }
+  var p = state.progress[id];
+  if(!p || p.done.length !== steps.length || p.done.every(Boolean)){
+    p = { index:0, done:steps.map(function(){return false;}), updated:Date.now() };
+    state.progress[id] = p; save();
+  }
+  current = { id:id, title:title, steps:steps, index:Math.min(p.index, steps.length-1), done:p.done.slice() };
+  $("runner-h").textContent = title;
+  $("overview-panel").hidden = true; $("finish-panel").hidden = true; $("step-panel").hidden = false;
+  show("runner"); renderStep(true);
+}
+function persistProgress(){
+  if(!current) return;
+  state.progress[current.id] = { index:current.index, done:current.done.slice(), updated:Date.now() };
+  save();
+}
+function renderStep(focusTitle){
+  if(!current) return;
+  var i = current.index, step = current.steps[i], total = current.steps.length;
+  var doneCount = current.done.filter(Boolean).length;
+  $("step-count").textContent = "Step " + (i+1) + " of " + total + "  ·  " + doneCount + " finished";
+  var pct = Math.round(doneCount / total * 100);
+  $("progress-fill").style.width = pct + "%";
+  $("progress").setAttribute("aria-valuenow", String(pct));
+  $("progress").setAttribute("aria-valuetext", doneCount + " of " + total + " steps finished");
+  $("step-title").textContent = step.t;
+  $("step-body").textContent = step.b;
+  if(step.tip){ $("step-tip").hidden = false; $("step-tip-text").textContent = step.tip; }
+  else $("step-tip").hidden = true;
+  $("btn-prev").disabled = (i === 0);
+  $("btn-done").textContent = (i === total - 1) ? "Done — finish" : "Done — next step";
+  announce("Step " + (i+1) + " of " + total + ": " + step.t);
+  if(state.settings.autoRead) speak("Step " + (i+1) + " of " + total + ". " + step.t + ". " + step.b);
+}
+function finishTask(){
+  $("step-panel").hidden = true; $("overview-panel").hidden = true; $("finish-panel").hidden = false;
+  var total = current.steps.length, doneCount = current.done.filter(Boolean).length;
+  var skipped = total - doneCount;
+  $("finish-text").textContent = "You finished " + doneCount + " of " + total + " steps of “" + current.title + "”." +
+    (skipped ? " " + skipped + (skipped===1 ? " step was" : " steps were") + " skipped — that is fine, you can do this task again any time." : " Every step done. Excellent.");
+  state.history.push({ title:current.title, at:Date.now() });
+  if(state.history.length > 100) state.history = state.history.slice(-100);
+  persistProgress(); save();
+  announce("You finished. Well done.");
+  speak("You finished. Well done.");
+  $("finish-h").focus();
+}
+function nextStep(markDone){
+  if(!current || !$("step-panel") || $("step-panel").hidden) return;
+  if(markDone) current.done[current.index] = true;
+  if(current.index >= current.steps.length - 1){ persistProgress(); finishTask(); return; }
+  current.index++; persistProgress(); renderStep();
+}
+$("btn-done").addEventListener("click", function(){ nextStep(true); });
+$("btn-skip").addEventListener("click", function(){ nextStep(false); });
+$("btn-prev").addEventListener("click", function(){
+  if(!current || current.index === 0) return;
+  current.index--; persistProgress(); renderStep();
+});
+$("btn-speak").addEventListener("click", function(){
+  if(!current) return;
+  var s = current.steps[current.index];
+  speak("Step " + (current.index+1) + " of " + current.steps.length + ". " + s.t + ". " + s.b + (s.tip ? " Helpful tip. " + s.tip : ""));
+});
+$("btn-back-home").addEventListener("click", function(){ persistProgress(); renderHome(); show("home"); });
+$("btn-finish-home").addEventListener("click", function(){ renderHome(); show("home"); });
+$("btn-restart").addEventListener("click", function(){
+  if(!current) return;
+  delete state.progress[current.id]; save(); startTask(current.id);
+});
+$("btn-overview").addEventListener("click", function(){
+  $("step-panel").hidden = true; $("overview-panel").hidden = false; renderOverview();
+});
+$("btn-one-step").addEventListener("click", function(){
+  $("overview-panel").hidden = true; $("step-panel").hidden = false; renderStep();
+});
+$("btn-print").addEventListener("click", function(){ window.print(); });
+function renderOverview(){
+  var box = $("overview-list"); box.innerHTML = "";
+  current.steps.forEach(function(step, i){
+    var label = document.createElement("label"); label.className = "checkline";
+    var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!current.done[i];
+    var span = document.createElement("span");
+    var strong = document.createElement("strong");
+    strong.textContent = "Step " + (i+1) + ": " + step.t;
+    span.appendChild(strong);
+    span.appendChild(document.createElement("br"));
+    span.appendChild(document.createTextNode(step.b));
+    if(current.done[i]) span.className = "done-text";
+    cb.addEventListener("change", function(){
+      current.done[i] = cb.checked; persistProgress(); renderOverview();
+      announce("Step " + (i+1) + (cb.checked ? " marked finished." : " marked not finished."));
+    });
+    label.appendChild(cb); label.appendChild(span); box.appendChild(label);
+  });
+}
+
+/* ---------- Custom list ---------- */
+function renderCustom(){
+  $("custom-title").value = state.custom.title || "";
+  $("custom-steps").value = (state.custom.steps || []).join("\n");
+}
+$("btn-custom-start").addEventListener("click", function(){
+  var steps = $("custom-steps").value.split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
+  if(!steps.length){
+    $("custom-note").hidden = false;
+    $("custom-note").textContent = "Please write at least one step, one per line.";
+    return;
+  }
+  state.custom = { title: $("custom-title").value.trim() || "My own list", steps: steps };
+  delete state.progress.custom; save();
+  startTask("custom");
+});
+$("btn-custom-clear").addEventListener("click", function(){
+  state.custom = { title:"", steps:[] }; delete state.progress.custom; save(); renderCustom();
+  $("custom-note").hidden = false; $("custom-note").textContent = "Your list has been cleared.";
+});
+
+/* ---------- Emergency card ---------- */
+function renderEmergency(){
+  var e = state.emergency;
+  $("em-name").value = e.name; $("em-phone").value = e.phone;
+  $("em-relation").value = e.relation; $("em-note").value = e.note;
+  $("em-name-show").textContent = e.name || "Not set yet";
+  $("em-relation-show").textContent = e.relation || "";
+  $("em-note-show").textContent = e.note || "";
+  var call = $("em-call");
+  if(e.phone){
+    call.hidden = false;
+    call.href = "tel:" + e.phone.replace(/[^+0-9]/g, "");
+    call.textContent = "Call " + (e.name || "now") + " — " + e.phone;
+  } else call.hidden = true;
+}
+$("btn-em-save").addEventListener("click", function(){
+  state.emergency = { name:$("em-name").value.trim(), phone:$("em-phone").value.trim(),
+    relation:$("em-relation").value.trim(), note:$("em-note").value.trim() };
+  save(); renderEmergency(); announce("Emergency card saved on this device.");
+  speak("Emergency card saved.");
+});
+$("btn-em-speak").addEventListener("click", function(){
+  var e = state.emergency;
+  speak(e.name ? ("If I need help, please contact " + e.name + ". " + (e.relation||"") + ". Phone " + (e.phone||"not set") + ". " + (e.note||""))
+               : "The emergency card is not set yet.");
+});
+$("btn-emergency-top").addEventListener("click", function(){ renderEmergency(); show("emergency"); });
+
+/* ---------- Navigation & keyboard ---------- */
+document.querySelectorAll("[data-nav]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var v = b.getAttribute("data-nav");
+    if(v === "home") renderHome();
+    if(v === "custom") renderCustom();
+    show(v);
+  });
+});
+document.addEventListener("keydown", function(ev){
+  var tag = (ev.target && ev.target.tagName) || "";
+  if(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  var k = ev.key.toLowerCase();
+  var inRunner = !$("view-runner").hidden && !$("step-panel").hidden;
+  if(inRunner && (k === "n" || ev.key === "ArrowRight")){ ev.preventDefault(); nextStep(true); }
+  else if(inRunner && (k === "b" || ev.key === "ArrowLeft")){ ev.preventDefault(); $("btn-prev").click(); }
+  else if(inRunner && k === "r"){ ev.preventDefault(); $("btn-speak").click(); }
+  else if(k === "h"){ renderHome(); show("home"); }
+  else if(k === "e"){ renderEmergency(); show("emergency"); }
+});
+
+/* ---------- Deep links for demos/screenshots: ?view=runner&task=medicine ---------- */
+function initFromQuery(){
+  var q = new URLSearchParams(window.location.search);
+  var view = q.get("view"), task = q.get("task");
+  if(q.get("theme")){ state.settings.theme = q.get("theme"); }
+  if(q.get("font")){ state.settings.font = Number(q.get("font")) || state.settings.font; }
+  applySettings();
+  if(view === "runner" && task && templateById(task)){ startTask(task); return; }
+  if(view && ["home","custom","settings","emergency","help"].indexOf(view) >= 0){
+    if(view === "custom") renderCustom();
+    if(view === "emergency") renderEmergency();
+    show(view); return;
+  }
+  renderHome();
+}
+renderHome(); renderEmergency(); initFromQuery();
+</script>
+</body>
+</html>
